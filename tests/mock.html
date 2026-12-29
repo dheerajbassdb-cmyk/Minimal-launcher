@@ -1,0 +1,53 @@
+<!doctype html><meta name=viewport content="width=device-width,initial-scale=1">
+<style>[hidden]{display:none!important}body{font-family:sans-serif;margin:0;padding:36px 22px;background:#000;color:#fff;transition:.3s}body.white{background:#fff;color:#000}
+button{min-width:48px;min-height:48px;background:none;border:0;color:inherit;font-size:18px}
+.card{background:#181818;border-radius:20px;padding:12px 16px;margin:10px 0}body.white .card{background:#f2f2f2}
+input{width:100%;padding:14px;border-radius:24px;border:0;box-sizing:border-box}
+.app{padding:14px 6px;font-size:18px;min-height:28px;cursor:pointer}
+#list.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#list.grid .app{text-align:center;font-size:12px;padding:12px 4px;min-height:72px}
+#list.grid .ic{font-size:34px;display:block}
+@keyframes bounceIn{0%{opacity:0;transform:translateY(22px) scale(.85)}70%{transform:translateY(-4px) scale(1.08)}100%{opacity:1;transform:none}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.anim-bounce .app{animation:bounceIn .32s both}
+.anim-scale .app{animation:scaleIn .32s both}
+.anim-fade .app{animation:fadeIn .32s both}
+.app.tapped{transform:scale(.82);transition:.09s}
+.rights{font-size:10px;opacity:.6;margin-top:20px}
+#settingsPanel{position:fixed;inset:70px 22px auto 22px;background:#181818;border-radius:20px;padding:18px;z-index:10}body.white #settingsPanel{background:#f2f2f2}</style>
+<div style="display:flex;align-items:center"><b style="flex:1">Minimal</b><button id=theme>☀</button><button id=animBtn title="Icon animation">✦</button><button id=settings>⚙</button></div>
+<main id=home><p id=greet>Good evening</p><h1 style="font-size:72px;margin:0" id=clock>8:40</h1><p>Tuesday, 29 December</p>
+<div class=card>🔋 Battery<br>72%</div><div class=card>📅 Calendar<br>Tuesday, 29 December 2026</div>
+<h4>Favourites</h4><div class=app>WhatsApp</div><div class=app>Chrome</div>
+<div class=card id=searchPill>⌕ Search apps</div><p style="text-align:center">Swipe up for all apps ↑</p>
+<div style="display:flex;justify-content:space-around"><span>☎<br>Phone</span><span>✉<br>Messages</span><span>◎<br>Camera</span><span>◍<br>Browser</span></div></main>
+<section id=drawer hidden><button id=back>←</button><b>All apps</b><button id=viewToggle style="float:right">☰</button><input id=q placeholder="Search apps…"><div id=list class="grid anim-bounce"></div></section>
+<section id=settingsPanel hidden><b>Minimal Launcher</b><div class=app>Set as default launcher</div><div class=app>Dark mode</div><div class=app>White mode</div><div class=app id=aboutOption>About</div><div class=app>App info</div></section>
+<section id=aboutPage hidden><button id=aboutBack>←</button><b>About</b>
+<h2>Minimal Launcher</h2><p>Minimalistic simple launcher</p>
+<div class=card><b>App details</b><br>App name: Minimal Launcher<br>Version: 1.2 (code 3)<br>Package: com.minimal.launcher<br>Type: Android Home launcher<br>Style: Minimalistic, white and dark mode</div>
+<div class=card><b>Features</b><br>• White and dark mode<br>• Swipe-up app drawer with search<br>• App drawer grid / list view option<br>• App icon animation: Bounce, Scale, Fade or Off<br>• Built-in Battery, Calendar and Focus widgets</div>
+<div class=card><b>Copyright</b><br>© Copyrights @ dheerajbaskaran<br>All Rights Reserved @Dheerajbaskaran</div></section>
+<div class=rights>All Rights Reserved @Dheerajbaskaran</div>
+<script>
+const apps=['WhatsApp','Chrome','YouTube','Camera','Settings','Gallery','Maps','Clock'];
+let grid=localStorage.getItem('drawerGrid')!=='0';
+let anim=localStorage.getItem('animEffect')||'bounce';
+function applyView(){list.className=(grid?'grid ':'')+('anim-'+anim);viewToggle.textContent=grid?'☰':'▦';}
+function render(f=''){applyView();list.innerHTML=apps.filter(a=>a.toLowerCase().includes(f.toLowerCase()))
+ .map((a,i)=>`<div class=app style="animation-delay:${Math.min(i,24)*28}ms"><span class=ic>▣</span>${a}</div>`).join('')||'No apps found';
+ document.querySelectorAll('#list .app').forEach(el=>el.onclick=()=>{if(anim!=='off'){el.classList.add('tapped');setTimeout(()=>el.classList.remove('tapped'),220);}});}
+render();
+theme.onclick=()=>document.body.classList.toggle('white');
+viewToggle.onclick=()=>{grid=!grid;localStorage.setItem('drawerGrid',grid?'1':'0');render(q.value);};
+const anims=['bounce','scale','fade','off'];
+animBtn.onclick=()=>{anim=anims[(anims.indexOf(anim)+1)%anims.length];localStorage.setItem('animEffect',anim);animBtn.textContent=anim;render(q.value);};
+searchPill.onclick=()=>{home.hidden=true;drawer.hidden=false;render(q.value);q.focus()};
+back.onclick=()=>{drawer.hidden=true;home.hidden=false};
+q.oninput=()=>render(q.value);
+settings.onclick=()=>{settingsPanel.hidden=false};
+aboutOption.onclick=()=>{settingsPanel.hidden=true;home.hidden=true;drawer.hidden=true;aboutPage.hidden=false};
+aboutBack.onclick=()=>{aboutPage.hidden=true;home.hidden=false};
+let y;addEventListener('touchstart',e=>y=e.touches[0].clientY);addEventListener('touchend',e=>{if(y-e.changedTouches[0].clientY>90){home.hidden=true;drawer.hidden=false}});
+</script>
